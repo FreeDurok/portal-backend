@@ -1,4 +1,5 @@
 from datetime import timedelta
+import time
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
@@ -47,22 +48,51 @@ def login(
     form_data: OAuth2PasswordRequestForm = Depends(),
     db: Session = Depends(get_db)
 ):
-    """Login with username and password."""
+    """
+    Login with username and password.
+    Uses constant-time comparison and generic error messages to prevent:
+    - Username enumeration
+    - Timing attacks
+    """
+    start_time = time.time()
+    
     user = db.query(models.User).filter(
         models.User.username == form_data.username
     ).first()
     
-    if not user or not verify_password(form_data.password, user.hashed_password):
+    # Always verify password even if user doesn't exist (prevents timing attack)
+    is_valid = False
+    if user:
+        is_valid = verify_password(form_data.password, user.hashed_password)
+    else:
+        # Dummy hash verification to maintain constant timing
+        # Using a valid bcrypt hash format to avoid crashes
+        dummy_hash = "$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewY5GyYk3fJK4Rqe"
+        verify_password(form_data.password, dummy_hash)
+    
+    # Generic error message - doesn't reveal if username exists
+    if not user or not is_valid:
+        # Add small delay to make timing more consistent
+        elapsed = time.time() - start_time
+        if elapsed < 0.2:  # Minimum 200ms response time
+            time.sleep(0.2 - elapsed)
+        
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Incorrect username or password",
+            detail="Credenziali non valide",
             headers={"WWW-Authenticate": "Bearer"},
         )
     
+    # Check if user is active
     if not user.is_active:
+        elapsed = time.time() - start_time
+        if elapsed < 0.2:
+            time.sleep(0.2 - elapsed)
+        
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Inactive user"
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Credenziali non valide",
+            headers={"WWW-Authenticate": "Bearer"},
         )
     
     access_token_expires = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)

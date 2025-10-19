@@ -16,6 +16,7 @@ class UserUpdate(BaseModel):
     email: Optional[EmailStr] = None
     username: Optional[str] = None
     password: Optional[str] = None
+    old_password: Optional[str] = None
     is_active: Optional[bool] = None
 
 
