@@ -1,5 +1,9 @@
 # Portal Backend
 
+
+https://github.com/user-attachments/assets/2fb68021-1909-4688-8b18-b022c944bd67
+
+
 FastAPI backend with PostgreSQL, JWT authentication and OIDC support.
 
 > **Note**: This backend works with [portal-frontend](https://github.com/freedurok/portal-frontend). Clone both repos in the same parent folder for full stack mode.
