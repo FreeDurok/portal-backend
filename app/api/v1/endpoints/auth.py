@@ -14,33 +14,14 @@ router = APIRouter()
 
 @router.post("/register", response_model=User)
 def register(user_data: UserCreate, db: Session = Depends(get_db)):
-    """Register a new user."""
-    # Check if user already exists
-    if db.query(models.User).filter(models.User.email == user_data.email).first():
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Email already registered"
-        )
-    
-    if db.query(models.User).filter(models.User.username == user_data.username).first():
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Username already taken"
-        )
-    
-    # Create new user
-    db_user = models.User(
-        email=user_data.email,
-        username=user_data.username,
-        hashed_password=get_password_hash(user_data.password),
-        is_admin=False  # First user can be manually set as admin in DB
+    """
+    DISABLED: Public registration is disabled for security reasons.
+    Only admin users can create new users via /api/v1/users endpoint.
+    """
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="Registrazione pubblica disabilitata. Contatta l'amministratore per creare un account."
     )
-    
-    db.add(db_user)
-    db.commit()
-    db.refresh(db_user)
-    
-    return db_user
 
 
 @router.post("/login", response_model=Token)

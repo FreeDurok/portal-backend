@@ -16,7 +16,7 @@ router = APIRouter()
 server_start_time = time.time()
 
 # HTTP client configuration
-HTTP_TIMEOUT = 5.0  # seconds
+HTTP_TIMEOUT = 2.0  # seconds - reduced for faster UI response
 
 
 @router.get("/applications", response_model=List[Application])

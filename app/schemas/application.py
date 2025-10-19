@@ -14,7 +14,7 @@ class ApplicationBase(BaseModel):
 
 
 class ApplicationCreate(ApplicationBase):
-    pass
+    is_active: Optional[bool] = True
 
 
 class ApplicationUpdate(BaseModel):

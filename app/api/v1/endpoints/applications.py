@@ -43,6 +43,21 @@ def get_all_applications(
     return applications
 
 
+# IMPORTANT: Icon endpoint must be BEFORE /{application_id} to avoid routing conflicts
+@router.get("/icons/{filename}")
+async def get_icon(filename: str):
+    """Serve uploaded icon files (public endpoint)."""
+    file_path = UPLOAD_DIR / filename
+    
+    if not file_path.exists():
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Icon not found"
+        )
+    
+    return FileResponse(file_path)
+
+
 @router.get("/{application_id}", response_model=Application)
 def get_application(
     application_id: int,
@@ -72,7 +87,18 @@ def create_application(
     current_user: models.User = Depends(get_current_admin_user)
 ):
     """Create a new application (admin only)."""
-    db_application = models.Application(**application.dict())
+    # Convert empty strings to None for optional fields
+    app_data = application.model_dump()
+    if app_data.get('icon_url') == '':
+        app_data['icon_url'] = None
+    if app_data.get('icon_file') == '':
+        app_data['icon_file'] = None
+    if app_data.get('description') == '':
+        app_data['description'] = None
+    if app_data.get('category') == '':
+        app_data['category'] = None
+    
+    db_application = models.Application(**app_data)
     db.add(db_application)
     db.commit()
     db.refresh(db_application)
@@ -98,7 +124,12 @@ def update_application(
             detail="Application not found"
         )
     
-    update_data = application_update.dict(exclude_unset=True)
+    update_data = application_update.model_dump(exclude_unset=True)
+    # Convert empty strings to None for optional fields
+    for key in ['icon_url', 'icon_file', 'description', 'category']:
+        if key in update_data and update_data[key] == '':
+            update_data[key] = None
+    
     for field, value in update_data.items():
         setattr(db_application, field, value)
     
@@ -171,17 +202,3 @@ async def upload_icon(
         "filename": unique_filename,
         "url": f"/api/v1/applications/icons/{unique_filename}"
     }
-
-
-@router.get("/icons/{filename}")
-async def get_icon(filename: str):
-    """Serve uploaded icon files."""
-    file_path = UPLOAD_DIR / filename
-    
-    if not file_path.exists():
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Icon not found"
-        )
-    
-    return FileResponse(file_path)
