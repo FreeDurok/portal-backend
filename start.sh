@@ -1,24 +1,20 @@
 #!/bin/bash
+echo "🚀 Starting Backend..."
 
-echo "🚀 Starting Portal Backend with Docker..."
-
-if [ ! -f ".env" ]; then
-    echo "⚠️  File .env non trovato, copio da .env.example..."
-    cp .env.example .env
-    echo "⚠️  Configura il file .env prima di usare in produzione!"
+# Check if running in Docker context or local
+if [ -f "/.dockerenv" ]; then
+    # Inside Docker
+    uvicorn app.main:app --host 0.0.0.0 --port 8000
+else
+    # Local development
+    if [ ! -d "venv" ]; then
+        echo "⚠️  Virtual environment non trovato. Esegui prima:"
+        echo "   python -m venv venv"
+        echo "   source venv/bin/activate"
+        echo "   pip install -r requirements.txt"
+        exit 1
+    fi
+    
+    source venv/bin/activate
+    uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 fi
-
-docker-compose up -d
-
-echo ""
-echo "✅ Backend avviato!"
-echo ""
-echo "🌐 URLs:"
-echo "   API: http://localhost:8000"
-echo "   Docs: http://localhost:8000/docs"
-echo "   Database: postgresql://portal:portal@localhost:5432/portal_db"
-echo ""
-echo "📊 Comandi utili:"
-echo "   Logs: docker-compose logs -f backend"
-echo "   Stop: docker-compose down"
-echo "   Restart: docker-compose restart backend"
