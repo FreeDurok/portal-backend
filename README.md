@@ -4,6 +4,8 @@ FastAPI backend with PostgreSQL, JWT authentication and OIDC support.
 
 > **Note**: This backend works with [portal-frontend](https://github.com/freedurok/portal-frontend). Clone both repos in the same parent folder for full stack mode.
 
+> ⚠️ **Disclaimer**: This application was created for fun and learning purposes. Bugs are guaranteed! Use at your own risk.
+
 ## Features
 
 - 🚀 FastAPI with async support
@@ -61,6 +63,39 @@ SECRET_KEY=your-secret-key-here
 DATABASE_URL=postgresql://portal:portal@db:5432/portal_db
 ALLOWED_ORIGINS=http://localhost:3000,http://localhost
 ```
+
+## First Admin User
+
+A default admin user is **automatically created** on first startup:
+
+```
+Email:    admin@example.com
+Username: admin
+Password: admin123
+```
+
+**⚠️ IMPORTANT**: Change the password immediately after first login!
+
+### Custom Admin Credentials
+
+Set environment variables before starting:
+
+```bash
+export ADMIN_EMAIL="your-admin@example.com"
+export ADMIN_USERNAME="youradmin"
+export ADMIN_PASSWORD="YourSecurePassword123"
+
+./start-dev.sh
+```
+
+Or add to `.env`:
+```env
+ADMIN_EMAIL=your-admin@example.com
+ADMIN_USERNAME=youradmin
+ADMIN_PASSWORD=YourSecurePassword123
+```
+
+The credentials will appear in the logs when the container starts.
 
 ## API Documentation
 

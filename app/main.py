@@ -7,6 +7,7 @@ from app.core.config import settings
 from app.api.v1.router import api_router
 from app.db.database import engine
 from app.db import models
+from app.core.init_db import init_db
 
 # Configure logging with rotation
 # Max 10MB per file, keep 5 backup files = max 50MB total
@@ -29,9 +30,12 @@ logging.basicConfig(
 
 logger = logging.getLogger(__name__)
 
-# Create database tables
+# Create database tables and initialize default admin
 models.Base.metadata.create_all(bind=engine)
 logger.info("Database tables created")
+
+# Initialize database with default admin user
+init_db()
 
 app = FastAPI(
     title=settings.APP_NAME,
