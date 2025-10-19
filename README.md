@@ -2,7 +2,7 @@
 
 FastAPI backend with PostgreSQL, JWT authentication and OIDC support.
 
-> **Note**: This backend works with [portal-frontend](https://github.com/YOUR_USERNAME/portal-frontend). Clone both repos in the same parent folder for full stack mode.
+> **Note**: This backend works with [portal-frontend](https://github.com/freedurok/portal-frontend). Clone both repos in the same parent folder for full stack mode.
 
 ## Features
 
@@ -16,7 +16,7 @@ FastAPI backend with PostgreSQL, JWT authentication and OIDC support.
 
 ```bash
 # Clone the repository
-git clone https://github.com/YOUR_USERNAME/portal-backend.git
+git clone https://github.com/freedurok/portal-backend.git
 cd portal-backend
 
 # Using Docker (recommended)
@@ -77,7 +77,7 @@ ALLOWED_ORIGINS=http://localhost:3000,http://localhost
 
 ## Related
 
-- **Frontend**: [portal-frontend](https://github.com/YOUR_USERNAME/portal-frontend)
+- **Frontend**: [portal-frontend](https://github.com/freedurok/portal-frontend)
 
 ## License
 
