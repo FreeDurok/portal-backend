@@ -25,7 +25,8 @@ class Application(Base):
     name = Column(String, nullable=False)
     description = Column(Text)
     url = Column(String, nullable=False)
-    icon_url = Column(String)
+    icon_url = Column(String)  # URL remoto dell'icona
+    icon_file = Column(String)  # Nome file icona caricata
     is_active = Column(Boolean, default=True)
     order = Column(Integer, default=0)
     category = Column(String)

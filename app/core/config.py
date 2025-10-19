@@ -23,12 +23,18 @@ class Settings(BaseSettings):
     OIDC_CLIENT_SECRET: str = ""
     OIDC_REDIRECT_URI: str = ""
     
-    # CORS
-    ALLOWED_ORIGINS: List[str] = ["http://localhost:3000", "http://localhost:5173"]
+    # CORS - Changed to str to avoid JSON parsing issues
+    ALLOWED_ORIGINS: str = "http://localhost:3000,http://localhost"
     
     class Config:
         env_file = ".env"
         case_sensitive = True
+    
+    def get_allowed_origins(self) -> List[str]:
+        """Parse ALLOWED_ORIGINS string into a list"""
+        if isinstance(self.ALLOWED_ORIGINS, str):
+            return [origin.strip() for origin in self.ALLOWED_ORIGINS.split(',')]
+        return self.ALLOWED_ORIGINS
 
 
 settings = Settings()
